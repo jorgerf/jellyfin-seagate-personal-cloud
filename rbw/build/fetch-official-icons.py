@@ -10,6 +10,7 @@ in rbw/resources/icons/icon-<size>.png
 """
 import binascii
 import hashlib
+import os
 import struct
 import urllib.request
 import zlib
@@ -150,9 +151,11 @@ def encode_rgba_png(rows):
 
 
 def main():
-    cache = Path("/mnt/c/Users/braiz/AppData/Local/Temp/opencode/jellyfin-official-536.png")
-    if cache.exists():
-        data = cache.read_bytes()
+    # Optional local cache to avoid re-downloading: JELLYFIN_ICON_CACHE=/path/file.png
+    cache = os.environ.get("JELLYFIN_ICON_CACHE")
+    data = None
+    if cache and Path(cache).exists():
+        data = Path(cache).read_bytes()
     else:
         req = urllib.request.Request(URL, headers={"User-Agent": "jellyfin-seagate-personal-cloud"})
         data = urllib.request.urlopen(req, timeout=30).read()

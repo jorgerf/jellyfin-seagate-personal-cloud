@@ -27,17 +27,16 @@
 
 ## Next work
 
-- Build the `.rbw` and **install on the NAS** (192.168.1.12) via App Manager
-  sideload.
+- Build the `.rbw` and **install on the NAS** via App Manager sideload.
 - On-device verification checklist (docs/RBW-PACKAGE.md Phase 2/3):
   - `jellyfin` process alive after `rc.local start` (allow 1-2 min startup).
   - `netstat -lnptu | grep :8097` listening.
-  - Wizard reachable at `http://192.168.1.12:8097/`.
+  - Wizard reachable at `http://<NAS_IP>:8097/`.
   - Watch `jellyfin-stdout.log` for OpenSSL/SkiaSharp/libfontconfig errors.
 - Confirm `libfontconfig.so.1` resolves inside the chroot (trusty-lamp should
   ship it; if not, bundle it in `/opt/jellyfin/lib` too).
-- Test playback in direct play from a real client (TV/desktop) with existing
-  Plex media folders added as libraries.
+- Test playback in direct play from a real client (TV/desktop) with real media
+  folders added as libraries.
 - Watch memory during a library scan; adjust `DOTNET_GCHeapHardLimit` if OOM.
 
 ## Known risks

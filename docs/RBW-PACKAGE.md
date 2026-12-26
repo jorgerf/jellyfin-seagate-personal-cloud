@@ -20,7 +20,7 @@ package format used by apps like Plex for this device).
 - `user_data_access: true` so media folders on the NAS user volume can be
   added to libraries.
 
-## Build the .rbw (WSL/Linux)
+## Build the .rbw (Linux)
 
 ```bash
 cd /path/to/jellyfin-seagate-personal-cloud
@@ -46,7 +46,7 @@ official Jellyfin artwork (`rbw/build/fetch-official-icons.py`, run once).
 
 ## Install on the NAS
 
-1. Build the RBW on WSL.
+1. Build the RBW on Linux (any Linux box or WSL2 Ubuntu).
 2. Open the Seagate Personal Cloud web manager UI.
 3. Go to **App Manager** -> install app manually / from file (sideload).
 4. Upload `jellyfin-seagate-personal-cloud-<version>-armv7.rbw`.
@@ -67,7 +67,8 @@ netstat -lnptu 2>/dev/null | grep ':8097 '
 
 From your PC: `http://<NAS_IP>:8097/` — the Jellyfin first-run wizard appears
 (create admin user, add libraries). Library folders can point at the media on
-the NAS volumes (the same folders your Plex libraries use).
+the NAS volumes (e.g. folders already indexed by another media server such
+as Plex).
 
 ### Rollback / uninstall
 

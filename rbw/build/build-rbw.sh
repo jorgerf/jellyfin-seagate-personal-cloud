@@ -12,7 +12,8 @@ RBW_DIR="$ROOT/rbw"
 # this repo), not to build/out. Override with: OUT_DIR=/some/path bash rbw/build/build-rbw.sh
 OUT_DIR="${OUT_DIR:-$ROOT}"
 
-# Build staging on the native Linux filesystem (not /mnt/c) so permissions are real.
+# Build staging on a native Linux filesystem (not a Windows drive mount such
+# as /mnt/c) so file permissions and ownership are real.
 STAGE_BASE="${STAGE_BASE:-$HOME/.cache/jellyfin-seagate-personal-cloud-build}"
 STAGE_DIR="$STAGE_BASE/rbw-stage"
 CONTENT_TMP="$STAGE_BASE/content"

@@ -6,7 +6,8 @@ This repository is an **experimental, unofficial** packaging/porting effort to r
 
 ## Target device (confirmed)
 
-- Device: Seagate Personal Cloud (single bay, 256 MB RAM)
+- Device: Seagate Personal Cloud (single-bay units ship 256 MB RAM; two-bay
+  units usually 512 MB — the port is tuned for the smaller one)
 - CPU: Marvell Armada 370, `armv7l` (ARMv7, 1 core)
 - Kernel: `3.10.72` (2019 build)
 - Userspace: host glibc `2.15`; Rainbow apps run in a chroot over `trusty-lamp` (Ubuntu 14.04, glibc 2.19)
@@ -24,11 +25,20 @@ This repository is an **experimental, unofficial** packaging/porting effort to r
 ## What you get
 
 - Web UI on **`http://<NAS_IP>:8097/`** (first-run wizard on first launch)
-- Media libraries pointing at your existing NAS folders (the same ones Plex
-  uses — Jellyfin re-scans and builds its own database; it does not import
-  Plex's watched/progress state)
+- Media libraries pointing at folders on the NAS user volumes (the package
+  requests `user_data_access`)
 - Persistent data under `/data/jellyfin` (survives restarts; removed on
   uninstall)
+
+## Using existing media folders (e.g. from another media server)
+
+Jellyfin can point its libraries at any existing media folder structure on
+the NAS (Movies/, TV Shows/ with season/episode naming, Music/), including
+folders already indexed by another media server such as Plex — both servers
+can run side by side on the same folders. Watched state, resume points and
+user profiles from other servers are **not** imported: Jellyfin builds its
+own metadata from scratch (internet access is needed for artwork/metadata
+providers).
 
 ## Performance: be realistic
 
@@ -46,10 +56,10 @@ This repository is an **experimental, unofficial** packaging/porting effort to r
 - `rbw/` Seagate Personal Cloud `.rbw` app package skeleton + builder
 - `build/work/` cached upstream artifacts (gitignored)
 
-## Build the .rbw (WSL/Linux)
+## Build the .rbw (Linux / WSL)
 
 ```bash
-# from WSL (Ubuntu) in this repo
+# on Linux (or WSL2 Ubuntu, or any Linux box) in this repo
 bash rbw/build/build-rbw.sh
 ```
 
@@ -59,21 +69,10 @@ the NAS App Manager (sideload, like any app). Detailed steps:
 
 Local cleanup test (no NAS needed): `bash rbw/test/test-pre-remove.sh`.
 
-## Compatibility with my current Plex libraries?
-
-**Folders: yes.** Jellyfin reads the same media folder structures Plex uses
-(Movies/, TV Shows/ with season/episode naming, Music/). Point Jellyfin
-libraries at the same NAS paths (the package requests `user_data_access`).
-
-**Databases: no.** Watched state, resume points and user profiles live in
-Plex's proprietary database and are not imported. Jellyfin builds its own
-metadata from scratch (it needs internet for artwork/metadata providers).
-Both servers can run side by side on the same folders.
-
 ## Status
 
 - Viability verified at ELF level (kernel/glibc/ABI) for all three bundled
-  artifacts; RBW package v0.1.0 built.
+  artifacts; RBW package v10.8.13.1 built.
 - Pending: on-device install and playback verification (see `docs/STATUS.md`).
 
 ## Upstream source / why this is not a fork

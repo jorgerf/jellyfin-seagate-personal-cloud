@@ -20,7 +20,8 @@ documented in `docs/UPSTREAM.md`.
 - Rainbow runs the app in a chroot over the `trusty-lamp` rootfs (glibc 2.19).
 - Available on the device: `bash`, `lighttpd`, `sqlite3`, `curl`, `wget`,
   `cron`, `netstat`, `nslookup` (no `dig`).
-- Test NAS: `192.168.1.12`, root shell. App data lives under
+- Test device access (e.g. NAS root shell) is environment-specific and not
+  part of this repository. On the NAS, app data lives under
   `/media/internal_1/rainbow/` (`jellyfin-<hash>` and `jellyfin-<hash>.data`).
 - Single-bay unit: 256 MB RAM, one CPU core. No hardware transcoding. The port
   is **direct-play only**; keep the .NET GC capped (`rc.local` sets
@@ -45,7 +46,7 @@ not "upgrade" to a newer Jellyfin unless official armhf builds reappear.
 - `rbw/scripts/` - RBW lifecycle scripts (`post-install`, `pre-remove`).
 - `rbw/build/` - `.rbw` builder, SHA256-pinned upstream fetchers and the
   official icon generator.
-- `rbw/test/` - local tests (run from WSL/Linux).
+- `rbw/test/` - local tests (run on Linux).
 - `docs/` - device, packaging and upstream notes.
 - `build/work/` - cached upstream artifacts (gitignored).
 
@@ -56,7 +57,7 @@ cache, logs), `/opt/jellyfin/bin/jellyfin` is the app installation and
 
 ## Build and test
 
-Build only from WSL/Linux:
+Build on Linux (e.g. WSL2 Ubuntu or any Linux box):
 
 ```bash
 bash rbw/build/build-rbw.sh
@@ -83,7 +84,7 @@ ps | grep jellyfin | grep -v grep
 curl -s http://127.0.0.1:8097/web/ | head
 ```
 
-Web UI: `http://192.168.1.12:8097/` (initial setup wizard on first launch).
+Web UI: `http://<NAS_IP>:8097/` (initial setup wizard on first launch).
 
 ## Commit conventions
 
@@ -140,6 +141,9 @@ Mark breaking changes with `!` (`feat(rbw)!: ...`) and a
 - Update code, docs, changelog and version together.
 - Keep the repo path exactly `jellyfin-seagate-personal-cloud`; a typo creates
   a spurious directory.
-- On Windows the shell is PowerShell and nested quoting in
-  `wsl.exe -e bash -lc "..."` breaks. Write `.sh`/`.py` files with the file
-  tools and run them instead.
+- Build and test on a Linux environment (e.g. WSL2 Ubuntu or any Linux box);
+  the builder uses bash, curl, tar and python3. On Windows, drive everything
+  through WSL: nested quoting in `wsl.exe -e bash -lc "..."` breaks, so write
+  `.sh`/`.py` files and run them instead.
+- Never include environment-specific details (private IPs, local paths, NAS
+  credentials) in the repository; keep those in your private notes.
