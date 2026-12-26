@@ -22,6 +22,16 @@ VERSION="$(python3 -c "import json; print(json.load(open('$RBW_DIR/package.json'
 ARCH="$(python3 -c "import json; print(json.load(open('$RBW_DIR/package.json'))['architecture'])")"
 NAME="jellyfin-seagate-personal-cloud-${VERSION}-${ARCH}.rbw"
 
+# Version scheme: <Jellyfin upstream>.<port revision>, e.g. 10.8.13.1.
+# The builder refuses to run if the package version does not match the pinned
+# Jellyfin version, so the two can never drift apart.
+JELLYFIN_VERSION="${JELLYFIN_VERSION:-10.8.13}"
+if ! echo "$VERSION" | grep -qE "^${JELLYFIN_VERSION//./\\.}\.[0-9]+$"; then
+  echo "Version mismatch: rbw/package.json version '$VERSION' must be '${JELLYFIN_VERSION}.<port-revision>' (Jellyfin pin: ${JELLYFIN_VERSION})." >&2
+  echo "Bump the port revision in rbw/package.json, not the Jellyfin version." >&2
+  exit 1
+fi
+
 # Fetch/cached pinned upstream artifacts (SHA256-verified)
 bash "$RBW_DIR/build/fetch-jellyfin.sh"
 bash "$RBW_DIR/build/fetch-ffmpeg.sh"

@@ -27,6 +27,15 @@ cd /path/to/jellyfin-seagate-personal-cloud
 bash rbw/build/build-rbw.sh
 ```
 
+## Version scheme
+
+The port version embeds the upstream Jellyfin version:
+`<Jellyfin upstream>.<port revision>` — e.g. `10.8.13.1` means Jellyfin
+`10.8.13`, first revision of this port. Bump only the last number for
+packaging fixes; bump the whole prefix only when the Jellyfin pin changes
+(and update `rbw/build/fetch-jellyfin.sh` in the same commit). The builder
+enforces this and fails on a mismatch.
+
 Output: `./jellyfin-seagate-personal-cloud-<version>-armv7.rbw` (same folder
 where the command runs). Use `OUT_DIR=/path bash rbw/build/build-rbw.sh` for
 another destination.

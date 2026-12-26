@@ -17,7 +17,8 @@
   - **libssl/libcrypto 1.1 armhf** (Debian stretch, OpenSSL 1.1.0l): max
     GLIBC 2.17; required because .NET 6 dlopens OpenSSL 1.1 and trusty only
     ships 1.0.
-- RBW skeleton complete (`com.jorgerf.jellyfin`, v0.1.0): `rc.local`
+- RBW skeleton complete (`com.jorgerf.jellyfin`, v10.8.13.1 — version scheme
+  `<upstream Jellyfin>.<port revision>`): `rc.local`
   start/stop with `--datadir/--configdir/--cachedir` under `/data/jellyfin`,
   GC capped for the 256 MB budget, `LD_LIBRARY_PATH` for the bundled OpenSSL,
   web UI on port 8097, `user_data_access: true`, `pre-remove` full cleanup,

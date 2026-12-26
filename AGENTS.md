@@ -106,12 +106,14 @@ docs: add AGENTS.md with project conventions
 Mark breaking changes with `!` (`feat(rbw)!: ...`) and a
 `BREAKING CHANGE:` footer.
 
-## Branches and releases
+## Branches, releases and versioning
 
 - `main` is the trunk; use short-lived branches for risky work.
-- Bump the version in `rbw/package.json` and update docs/changelog when
-  packaging.
-- Tag tested releases `vX.Y.Z` and attach the `.rbw` to the GitHub release
+- Version scheme: `<upstream Jellyfin>.<port revision>` (e.g. `10.8.13.1`) in
+  `rbw/package.json`. Bump only the last number for packaging changes; bump
+  the prefix only together with the Jellyfin pin in
+  `rbw/build/fetch-jellyfin.sh` (the builder refuses mismatches).
+- Tag tested releases `v<version>` and attach the `.rbw` to the GitHub release
   instead of committing it.
 
 ## Invariants

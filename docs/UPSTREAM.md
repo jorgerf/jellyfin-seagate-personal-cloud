@@ -24,7 +24,7 @@ the official Jellyfin server on Seagate Personal Cloud firmware.
   against glibc 2.19 — out of scope for this port. If Jellyfin ever resumes
   official armhf builds, bump the pin in `rbw/build/fetch-jellyfin.sh`.
 
-## Upstream artifacts pinned by the current RBW (v0.1.0)
+## Upstream artifacts pinned by the current RBW (v10.8.13.1)
 
 | Component | Upstream | Pinned version | SHA256 |
 |---|---|---|---|
