@@ -1,0 +1,31 @@
+{
+  "name": {
+    "en": "Jellyfin"
+  },
+  "description_short": {
+    "en": "Jellyfin media server (experimental port for Seagate Personal Cloud)."
+  },
+  "categories": [],
+  "publisher_contact": "https://github.com/jorgerf/jellyfin-seagate-personal-cloud",
+  "change_log": {
+    "en": "Initial release. Bundles the official Jellyfin 10.8.13 linux-armhf portable build (self-contained .NET 6 runtime, includes the web UI), fully static ffmpeg/ffprobe 7.0.2 (armhf) for media probing, and armhf libssl/libcrypto 1.1 (Debian stretch) needed by .NET 6 on the trusty chroot. Web UI on port 8097, persistent data under /data/jellyfin. Direct play only: the Armada 370 cannot transcode."
+  },
+  "description_long": {
+    "en": "Experimental unofficial port of Jellyfin 10.8.13 for Seagate Personal Cloud (Marvell Armada 370, ARMv7). Bundles the official Jellyfin linux-armhf portable archive (self-contained .NET 6 runtime with embedded web UI), a fully static ffmpeg/ffprobe build and libssl 1.1 for the Rainbow trusty-lamp chroot. Direct play only: no hardware transcoding exists on this device, so clients must support the media formats. Library folders on the NAS volumes can be added directly. Not supported by Jellyfin or Seagate."
+  },
+  "website_url": "https://github.com/jorgerf/jellyfin-seagate-personal-cloud",
+  "privacy_url": "",
+  "publication_date": "2026-12-26",
+  "publisher_name": "jorgerf (unofficial)",
+  "supported_languages": [
+    "en"
+  ],
+  "resources": {
+    "icons": {
+      "20": "resources/icons/icon-20.png",
+      "50": "resources/icons/icon-50.png",
+      "80": "resources/icons/icon-80.png"
+    }
+  },
+  "disclaimer": "Unofficial/experimental. Not affiliated with Jellyfin or Seagate. Use at your own risk."
+}

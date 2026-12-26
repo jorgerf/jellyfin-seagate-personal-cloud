@@ -1,0 +1,86 @@
+#!/bin/bash
+# Jellyfin 10.8.13 for Seagate Personal Cloud (Rainbow chroot).
+# Invoked by Rainbow inside the app chroot with: start | stop | restart
+
+APP_HOME="/opt/jellyfin"
+BIN_HOME="$APP_HOME/bin/jellyfin"
+LIB_HOME="$APP_HOME/lib"
+DATA_HOME="/data/jellyfin"
+PID_FILE="$DATA_HOME/var/run/jellyfin.pid"
+LOG="$DATA_HOME/var/log/app.log"
+
+mkdir -p "$DATA_HOME/config" "$DATA_HOME/data" "$DATA_HOME/cache" "$DATA_HOME/var/run" "$DATA_HOME/var/log" /etc/jellyfin
+
+# .NET 6 dlopens libssl.so.1.1/libcrypto.so.1.1 at startup; the trusty rootfs
+# only has OpenSSL 1.0. Preload the bundled 1.1 libs (armhf) via LD_LIBRARY_PATH
+# so dotnet/jellyfin resolves them.
+export LD_LIBRARY_PATH="$LIB_HOME${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+# Keep the GC footprint low on the 256 MB single-bay Personal Cloud:
+# server GC on a 1-core box behaves worse than workstation GC, and capping the
+# heap avoids OOM during library scans.
+export DOTNET_GCHeapHardLimit=$((160*1024*1024))
+export DOTNET_gcServer=0
+
+# Seed default network config on first start (web UI on 8097)
+if [ ! -f "$DATA_HOME/config/network.xml" ] && [ -f "$APP_HOME/share/network.xml" ]; then
+  cp "$APP_HOME/share/network.xml" "$DATA_HOME/config/network.xml"
+fi
+
+startme() {
+  echo "Starting Jellyfin 10.8.13 (Seagate Personal Cloud port)"
+  if [ ! -x "$BIN_HOME/jellyfin" ]; then
+    echo "jellyfin binary not found/executable at $BIN_HOME/jellyfin" | tee -a "$LOG"
+    return 1
+  fi
+  if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+    echo "jellyfin already running (PID $(cat "$PID_FILE"))"
+    return 0
+  fi
+  nohup "$BIN_HOME/jellyfin" \
+    --datadir "$DATA_HOME/data" \
+    --configdir "$DATA_HOME/config" \
+    --cachedir "$DATA_HOME/cache" \
+    --ffmpeg "$BIN_HOME/ffmpeg" \
+    >> "$DATA_HOME/var/log/jellyfin-stdout.log" 2>&1 &
+  echo $! > "$PID_FILE"
+  # Slow single-core box: allow extra time for Kestrel to come up before
+  # declaring the process alive.
+  sleep 8
+  if ! kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+    echo "jellyfin exited immediately; see $DATA_HOME/var/log/jellyfin-stdout.log" | tee -a "$LOG"
+    tail -n 30 "$DATA_HOME/var/log/jellyfin-stdout.log" >> "$LOG" 2>/dev/null || true
+    rm -f "$PID_FILE"
+    return 1
+  fi
+  echo "jellyfin started (PID $(cat "$PID_FILE")); UI on http://<NAS>:8097/"
+  return 0
+}
+
+stopme() {
+  echo "Stopping Jellyfin"
+  if [ -f "$PID_FILE" ]; then
+    local pid
+    pid="$(cat "$PID_FILE")"
+    if kill -0 "$pid" 2>/dev/null; then
+      kill "$pid" 2>/dev/null || true
+      # .NET shutdown can take a while on this CPU; poll up to ~30s
+      for _ in $(seq 1 30); do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 1
+      done
+      kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
+    fi
+    rm -f "$PID_FILE"
+  fi
+  return 0
+}
+
+case "$1" in
+  start)  startme ;;
+  stop)   stopme ;;
+  restart) stopme; startme ;;
+  *) echo "Usage: $0 {start|stop|restart}" ;;
+esac
+
+exit 0

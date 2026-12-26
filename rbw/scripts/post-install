@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+
+DATA_HOME="/data/jellyfin"
+APP_HOME="/opt/jellyfin"
+
+mkdir -p "$DATA_HOME/config" "$DATA_HOME/data" "$DATA_HOME/cache" \
+         "$DATA_HOME/var/log" "$DATA_HOME/var/run"
+
+# Seed default config inside the chroot on first install (persists in the app .rw layer)
+if [ ! -f "$DATA_HOME/config/network.xml" ] && [ -f "$APP_HOME/share/network.xml" ]; then
+  cp "$APP_HOME/share/network.xml" "$DATA_HOME/config/network.xml"
+fi
+
+chmod +x /etc/rc.local 2>/dev/null || true
+chmod +x "$APP_HOME/bin/jellyfin/jellyfin" 2>/dev/null || true
+chmod +x "$APP_HOME/bin/jellyfin/ffmpeg" "$APP_HOME/bin/jellyfin/ffprobe" 2>/dev/null || true
+
+exit 0

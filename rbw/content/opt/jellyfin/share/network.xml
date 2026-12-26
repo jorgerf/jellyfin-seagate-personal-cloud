@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default Jellyfin network configuration for the Seagate Personal Cloud port.
+     Seeded by /etc/rc.local into /data/jellyfin/config/network.xml on first
+     start. Kept minimal: everything else is managed from the web UI. -->
+<NetworkConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <RequireHttps>false</RequireHttps>
+  <PublicPort>8097</PublicPort>
+  <HttpServerPortNumber>8097</HttpServerPortNumber>
+  <HttpsPortNumber>8098</HttpsPortNumber>
+  <EnableHttps>false</EnableHttps>
+  <EnableIPv4>true</EnableIPv4>
+  <EnableIPv6>false</EnableIPv6>
+  <EnableUPnP>false</EnableUPnP>
+  <IgnoreVirtualInterfaces>true</IgnoreVirtualInterfaces>
+</NetworkConfiguration>
